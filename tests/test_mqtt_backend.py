@@ -18,7 +18,10 @@ from homeassistant.util.dt import utcnow
 from custom_components.aqara_advanced_lighting.const import (
     CONF_Z2M_BASE_TOPIC,
     DOMAIN,
+    MODEL_T1_TOWER,
 )
+from custom_components.aqara_advanced_lighting.models import RGBColor, SegmentColor, Z2MDevice
+from custom_components.aqara_advanced_lighting.mqtt_backend import MQTTBackend
 
 from pytest_homeassistant.common import (
     MockConfigEntry,
@@ -31,6 +34,33 @@ MODEL_T2 = "lumi.light.agl003"  # MODEL_T2_BULB_E27
 # IEEE addresses used across tests
 IEEE_A = "0xaaaaaaaaaaaaaaa1"
 IEEE_B = "0xbbbbbbbbbbbbbb2"
+
+
+async def test_tower_partial_edits_preserve_successful_zones(hass: HomeAssistant) -> None:
+    """Sequential writes accumulate; a failed publish must not change the layout."""
+    entry = MagicMock()
+    entry.runtime_data.z2m_base_topic = "zigbee2mqtt"
+    entry.runtime_data.devices_by_name = {"Tower": Z2MDevice(IEEE_A, "Tower", MODEL_T1_TOWER, "Aqara")}
+    entry.runtime_data.entity_to_z2m_map = {"light.tower": "Tower"}
+    hass.states.async_set("light.tower", "on", {"brightness": 96})
+    backend = MQTTBackend(hass, entry)
+    red, blue = RGBColor(255, 0, 0), RGBColor(0, 0, 255)
+    with patch("homeassistant.components.mqtt.async_publish", new_callable=AsyncMock) as publish:
+        await backend.async_send_segment_pattern("light.tower", [SegmentColor(18, blue)])
+        publish.side_effect = TimeoutError
+        with pytest.raises(TimeoutError):
+            await backend.async_send_segment_pattern("light.tower", [SegmentColor(18, red)])
+        publish.side_effect = None
+        await backend.async_send_segment_pattern("light.tower", [SegmentColor("1-2", red)])
+    _, topic, message = publish.await_args_list[-2].args
+    assert topic == "zigbee2mqtt/Tower/set"
+    payload = json.loads(message)
+    assert list(payload) == ["segment_colors"]
+    assert publish.await_args.args == (hass, topic, '{"brightness": 96}')
+    assert payload["segment_colors"] == [
+        {"segment": i, "color": color.to_dict()}
+        for i, color in enumerate([red, red] + [RGBColor(0, 0, 0)] * 15 + [blue], 1)
+    ]
 
 
 @pytest.fixture

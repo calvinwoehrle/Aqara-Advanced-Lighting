@@ -148,6 +148,7 @@ interface Z2MInstanceItem {
     t2_cct: number;
     t1m: number;
     t1_strip: number;
+    t1_tower: number;
     other: number;
     total: number;
   };

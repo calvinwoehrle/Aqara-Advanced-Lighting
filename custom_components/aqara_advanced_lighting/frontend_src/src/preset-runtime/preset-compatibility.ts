@@ -17,23 +17,26 @@ export function getCapabilityFlags(deviceTypes: string[]): FilteredPresets {
   const hasT1M = deviceTypes.includes('t1m');
   const hasT1MWhite = deviceTypes.includes('t1m_white');
   const hasT1Strip = deviceTypes.includes('t1_strip');
+  const hasT1Tower = deviceTypes.includes('t1_tower');
+  const hasSegments = hasT1M || hasT1Strip || hasT1Tower;
   const hasGenericRGB = deviceTypes.includes('generic_rgb');
   const hasGenericCCT = deviceTypes.includes('generic_cct');
 
   return {
     // Effects, segment patterns, segment sequences: Aqara-only (require MQTT)
     showDynamicEffects: hasSelection && (hasT2 || hasT1M || hasT1Strip),
-    showSegmentPatterns: hasSelection && (hasT1M || hasT1Strip),
-    showSegmentSequences: hasSelection && (hasT1M || hasT1Strip),
+    showSegmentPatterns: hasSegments,
+    showSegmentSequences: hasSegments,
     // CCT sequences: Aqara + generic lights with color_temp support
-    showCCTSequences: hasSelection && (hasT2 || hasT2CCT || hasT1MWhite || hasT1Strip || hasGenericRGB || hasGenericCCT),
+    showCCTSequences: hasSelection && (hasT2 || hasT2CCT || hasT1MWhite || hasT1Strip || hasT1Tower || hasGenericRGB || hasGenericCCT),
     // Dynamic scenes: Any light with color capability (RGB or CCT - backend adapts colors)
-    showDynamicScenes: hasSelection && (hasT2 || hasT2CCT || hasT1M || hasT1MWhite || hasT1Strip || hasGenericRGB || hasGenericCCT),
+    showDynamicScenes: hasSelection && (hasT2 || hasT2CCT || hasSegments || hasT1MWhite || hasGenericRGB || hasGenericCCT),
     // Music sync: T1 Strip only
     showMusicSync: hasSelection && hasT1Strip,
     hasT2,
     hasT1M,
     hasT1Strip,
+    hasT1Tower,
     t2Presets: [],
     t1mPresets: [],
     t1StripPresets: [],
@@ -77,6 +80,7 @@ export function isPresetCompatible(
       case 't1':
         return flags.hasT1M;
       case 't1_strip': return flags.hasT1Strip;
+      case 't1_tower': return flags.hasT1Tower;
       default: return true;
     }
   };

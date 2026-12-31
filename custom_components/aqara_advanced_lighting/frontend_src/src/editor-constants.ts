@@ -98,6 +98,11 @@ export const ALL_DEVICE_LABELS: Record<string, string> = {
   ...DEVICE_LABELS,
 };
 
+export const SEGMENT_DEVICE_LABELS: Record<string, string> = {
+  ...DEVICE_LABELS,
+  t1_tower: 'T1 Tower (18 segments)',
+};
+
 /**
  * Resolve a dot-separated key from a nested translations object.
  *

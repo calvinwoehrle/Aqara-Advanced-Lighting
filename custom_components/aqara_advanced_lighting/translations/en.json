@@ -207,7 +207,7 @@
       "message": "The selected target contains no lights this action supports."
     },
     "unsupported_entities": {
-      "message": "The following entities are not supported Aqara devices: {entity_list}. Please select only Aqara T1, T1M, T1 Strip, or T2 bulb entities that are connected via Zigbee2MQTT or ZHA."
+      "message": "The following entities are not supported Aqara devices: {entity_list}. Please select only Aqara T1, T1M, T1 Strip, T1 Tower, or T2 bulb entities that are connected via Zigbee2MQTT or ZHA."
     },
     "no_rgb_entities": {
       "message": "None of the selected lights support RGB color: {entity_list}. Dynamic scenes require lights with RGB color capability."
@@ -345,7 +345,7 @@
     },
     "set_segment_pattern": {
       "name": "Set segment pattern",
-      "description": "Set individual segment colors on T1M and T1 Strip lights. Use presets from the Aqara app or create custom patterns.",
+      "description": "Set individual segment colors on T1M, T1 Strip, and T1 Tower lights. Use presets from the Aqara app or create custom patterns.",
       "fields": {
         "entity_id": {
           "name": "Light entity",
@@ -383,7 +383,7 @@
     },
     "create_gradient": {
       "name": "Create gradient",
-      "description": "Create a smooth color gradient across segments on T1M and T1 Strip lights. Use 2-6 colors for the gradient.",
+      "description": "Create a smooth color gradient across segments on T1M, T1 Strip, and T1 Tower lights. Use 2-6 colors for the gradient.",
       "fields": {
         "entity_id": {
           "name": "Light entity",
@@ -441,7 +441,7 @@
     },
     "create_blocks": {
       "name": "Create blocks",
-      "description": "Create evenly spaced blocks of color across segments on T1M and T1 Strip lights. Use 1-6 colors for the blocks.",
+      "description": "Create evenly spaced blocks of color across segments on T1M, T1 Strip, and T1 Tower lights. Use 1-6 colors for the blocks.",
       "fields": {
         "entity_id": {
           "name": "Light entity",
@@ -587,7 +587,7 @@
     },
     "start_segment_sequence": {
       "name": "Start RGB segment sequence",
-      "description": "Start a timed RGB segment sequence on T1M/T1 Strip lights. Create dynamic patterns with custom color activation over time. Use presets or build custom sequences.",
+      "description": "Start a timed RGB segment sequence on T1M, T1 Strip, and T1 Tower lights. Create dynamic patterns with custom color activation over time. Use presets or build custom sequences.",
       "fields": {
         "entity_id": {
           "name": "Light entity",
@@ -637,7 +637,7 @@
     },
     "stop_segment_sequence": {
       "name": "Stop RGB segment sequence",
-      "description": "Stop a running RGB segment sequence on T1M/T1 Strip lights.",
+      "description": "Stop a running RGB segment sequence on T1M, T1 Strip, and T1 Tower lights.",
       "fields": {
         "entity_id": {
           "name": "Light entity",
@@ -655,7 +655,7 @@
     },
     "pause_segment_sequence": {
       "name": "Pause RGB segment sequence",
-      "description": "Pause a running RGB segment sequence on T1M/T1 Strip lights. The sequence will stop at its current state until resumed.",
+      "description": "Pause a running RGB segment sequence on T1M, T1 Strip, and T1 Tower lights. The sequence will stop at its current state until resumed.",
       "fields": {
         "entity_id": {
           "name": "Light entity",
@@ -669,7 +669,7 @@
     },
     "resume_segment_sequence": {
       "name": "Resume RGB segment sequence",
-      "description": "Resume a paused RGB segment sequence on T1M/T1 Strip lights. The sequence will continue from where it was paused.",
+      "description": "Resume a paused RGB segment sequence on T1M, T1 Strip, and T1 Tower lights. The sequence will continue from where it was paused.",
       "fields": {
         "entity_id": {
           "name": "Light entity",

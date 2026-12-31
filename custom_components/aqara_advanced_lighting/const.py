@@ -92,6 +92,9 @@ MAX_RGB_VALUE: Final = 255
 MODEL_T1M_20_SEGMENT: Final = "lumi.light.acn031"
 MODEL_T1M_26_SEGMENT: Final = "lumi.light.acn032"
 MODEL_T1_STRIP: Final = "lumi.light.acn132"
+MODEL_T1_TOWER: Final = "lumi.models.4447_6207"
+T1_TOWER_SEGMENTS: Final = 18
+T1_TOWER_LEVEL_RESTORE_DELAY: Final = 0.3
 MODEL_T2_BULB_E26: Final = "lumi.light.agl001"
 MODEL_T2_BULB_E27: Final = "lumi.light.agl003"
 MODEL_T2_BULB_GU10_230V: Final = "lumi.light.agl005"
@@ -652,6 +655,7 @@ MODEL_FRIENDLY_NAMES: Final = {
     MODEL_T1M_20_SEGMENT: "T1M ceiling light (20 segments)",
     MODEL_T1M_26_SEGMENT: "T1M ceiling light (26 segments)",
     MODEL_T1_STRIP: "T1 LED strip",
+    MODEL_T1_TOWER: "T1 Tower floor lamp",
     MODEL_T2_BULB_E26: "T2 RGB+CCT bulb (E26)",
     MODEL_T2_BULB_E27: "T2 RGB+CCT bulb (E27)",
     MODEL_T2_BULB_GU10_230V: "T2 RGB+CCT bulb (GU10 230V)",

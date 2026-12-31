@@ -57,6 +57,7 @@ from .const import (
     MODEL_T1M_20_SEGMENT,
     MODEL_T1M_26_SEGMENT,
     MODEL_T1_STRIP,
+    MODEL_T1_TOWER,
     MODEL_T2_BULB_E26,
     MODEL_T2_BULB_E27,
     MODEL_T2_BULB_GU10_110V,
@@ -110,6 +111,8 @@ def _classify_device_type(model_id: str) -> str:
         return "t1m"
     if model_id == MODEL_T1_STRIP:
         return "t1_strip"
+    if model_id == MODEL_T1_TOWER:
+        return "t1_tower"
     if model_id in _T2_BULB_MODEL_IDS:
         return "t2_bulb"
     if model_id in _T2_CCT_MODEL_IDS:
@@ -1711,6 +1714,7 @@ class SupportedEntitiesView(HomeAssistantView):
                 "t2_cct": 0,
                 "t1m": 0,
                 "t1_strip": 0,
+                "t1_tower": 0,
                 "other": 0,
                 "total": 0,
             }

@@ -250,7 +250,7 @@ stop_effect:
 
 set_segment_pattern:
   name: Set segment pattern
-  description: Set individual segment colors on T1M and T1 Strip lights. Use presets from the Aqara app or create custom patterns.
+  description: Set individual segment colors on T1M, T1 Strip, and T1 Tower lights. Use presets from the Aqara app or create custom patterns.
   target:
     entity:
       domain: light
@@ -323,7 +323,7 @@ set_segment_pattern:
 
 create_gradient:
   name: Create gradient
-  description: Create a smooth color gradient across segments on T1M and T1 Strip lights. Use 2-6 colors for the gradient.
+  description: Create a smooth color gradient across segments on T1M, T1 Strip, and T1 Tower lights. Use 2-6 colors for the gradient.
   target:
     entity:
       domain: light
@@ -419,7 +419,7 @@ create_gradient:
 
 create_blocks:
   name: Create blocks
-  description: Create evenly spaced blocks of color across segments on T1M and T1 Strip lights. Use 1-6 colors for the blocks.
+  description: Create evenly spaced blocks of color across segments on T1M, T1 Strip, and T1 Tower lights. Use 1-6 colors for the blocks.
   target:
     entity:
       domain: light
@@ -1121,7 +1121,7 @@ resume_cct_sequence:
 
 start_segment_sequence:
   name: Start RGB segment sequence
-  description: Start a timed RGB segment sequence on T1M/T1 Strip lights. Create dynamic patterns with custom color activation over time. Use presets or build custom sequences with up to 10 steps. For 11-20 steps, use YAML mode.
+  description: Start a timed RGB segment sequence on T1M, T1 Strip, and T1 Tower lights. Create dynamic patterns with custom color activation over time. Use presets or build custom sequences with up to 10 steps. For 11-20 steps, use YAML mode.
   target:
     entity:
       domain: light
@@ -2234,7 +2234,7 @@ start_segment_sequence:
 
 stop_segment_sequence:
   name: Stop RGB segment sequence
-  description: Stop a running RGB segment sequence on T1M/T1 Strip lights.
+  description: Stop a running RGB segment sequence on T1M, T1 Strip, and T1 Tower lights.
   target:
     entity:
       domain: light
@@ -2256,7 +2256,7 @@ stop_segment_sequence:
 
 pause_segment_sequence:
   name: Pause RGB segment sequence
-  description: Pause a running RGB segment sequence on T1M/T1 Strip lights. The sequence will stop at its current state until resumed.
+  description: Pause a running RGB segment sequence on T1M, T1 Strip, and T1 Tower lights. The sequence will stop at its current state until resumed.
   target:
     entity:
       domain: light
@@ -2271,7 +2271,7 @@ pause_segment_sequence:
 
 resume_segment_sequence:
   name: Resume RGB segment sequence
-  description: Resume a paused RGB segment sequence on T1M/T1 Strip lights. The sequence will continue from where it was paused.
+  description: Resume a paused RGB segment sequence on T1M, T1 Strip, and T1 Tower lights. The sequence will continue from where it was paused.
   target:
     entity:
       domain: light

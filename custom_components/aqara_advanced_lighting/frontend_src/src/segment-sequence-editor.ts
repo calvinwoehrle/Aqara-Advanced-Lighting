@@ -4,7 +4,7 @@ import { HomeAssistant, SegmentSequenceStep, XYColor, UserSegmentSequencePreset,
 import { xyToRgb, rgbToXy } from './color-utils';
 import { colorPickerStyles } from './styles/color-picker';
 import { ReorderableStepsMixin, reorderableStepStyles } from './reorderable-steps-mixin';
-import { DEVICE_LABELS, DEFAULT_PALETTE, DEFAULT_GRADIENT_COLORS, DEFAULT_BLOCK_COLORS, editorFormStyles, localize, loopModeOptions, endBehaviorOptions } from './editor-constants';
+import { SEGMENT_DEVICE_LABELS, DEFAULT_PALETTE, DEFAULT_GRADIENT_COLORS, DEFAULT_BLOCK_COLORS, editorFormStyles, localize, loopModeOptions, endBehaviorOptions } from './editor-constants';
 import { adoptThumbnail, discardUnsaved } from './thumbnail-lifecycle';
 
 interface EditableStep extends SegmentSequenceStep {
@@ -289,6 +289,8 @@ export class SegmentSequenceEditor extends ReorderableStepsMixin(LitElement) {
         return 20;
       case 't1m':
         return 26;
+      case 't1_tower':
+        return 18;
       case 't1_strip':
         return this.stripSegmentCount; // Use value from parent (dynamic or default 10)
       default:
@@ -948,7 +950,7 @@ export class SegmentSequenceEditor extends ReorderableStepsMixin(LitElement) {
   }
 
   protected render() {
-    const deviceOptions = Object.entries(DEVICE_LABELS).map(([value, label]) => ({
+    const deviceOptions = Object.entries(SEGMENT_DEVICE_LABELS).map(([value, label]) => ({
       value,
       label,
     }));

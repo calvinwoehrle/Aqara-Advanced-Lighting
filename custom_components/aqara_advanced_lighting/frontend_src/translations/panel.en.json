@@ -20,7 +20,7 @@
     "no_presets_title": "No presets available",
     "no_presets_message": "No built-in presets are available. Please check your configuration.",
     "incompatible_light_title": "Incompatible light selected",
-    "incompatible_light_message": "One or more selected lights are not supported Aqara models. Please select only T1M, T1 Strip, or T2 bulb lights."
+    "incompatible_light_message": "One or more selected lights are not supported Aqara models. Select a supported light, such as a T1M, T1 Strip, T1 Tower, or T2 bulb."
   },
   "target": {
     "section_title": "Lights",
@@ -103,7 +103,8 @@
     "t2_bulb": "T2 Bulb",
     "t1": "T1",
     "t1m": "T1M",
-    "t1_strip": "T1 Strip"
+    "t1_strip": "T1 Strip",
+    "t1_tower": "T1 Tower"
   },
   "sections": {
     "dynamic_effects": "Dynamic Effects",
@@ -173,10 +174,10 @@
     "create_scene_description": "Create ambient lighting scenes with slow color transitions across multiple lights.",
     "edit_scene_description": "Update your dynamic scene settings.",
     "compatibility_warning_effects": "Preview not available, the selected light does not support dynamic effects. Compatible devices: T2 RGB bulb, T1M RGB endpoint, T1 Strip.",
-    "compatibility_warning_patterns": "Preview not available, the selected light does not support segment patterns. Compatible devices: T1M RGB endpoint, T1 Strip.",
-    "compatibility_warning_cct": "Preview not available, the selected light does not support CCT sequences. Compatible devices: T2 RGB bulb, T2 CCT bulb, T1M white endpoint, T1 Strip.",
-    "compatibility_warning_segments": "Preview not available, the selected light does not support segment sequences. Compatible devices: T1M RGB endpoint, T1 Strip.",
-    "compatibility_warning_scenes": "Preview not available, the selected light does not support RGB colors. Compatible devices: T2 RGB bulb, T1M RGB endpoint, T1 Strip."
+    "compatibility_warning_patterns": "Preview not available, the selected light does not support segment patterns. Compatible devices: T1M RGB endpoint, T1 Strip, T1 Tower.",
+    "compatibility_warning_cct": "Preview not available, the selected light does not support CCT sequences. Compatible devices: T2 RGB bulb, T2 CCT bulb, T1M white endpoint, T1 Strip, T1 Tower.",
+    "compatibility_warning_segments": "Preview not available, the selected light does not support segment sequences. Compatible devices: T1M RGB endpoint, T1 Strip, T1 Tower.",
+    "compatibility_warning_scenes": "Preview not available, the selected light does not support RGB colors. Compatible devices: T2 RGB bulb, T1M RGB endpoint, T1 Strip, T1 Tower."
   },
   "config": {
     "transition_settings": "T2 transition settings",
@@ -207,7 +208,7 @@
     "zone_segments_required": "Select at least one segment for each zone.",
     "zone_invalid_range": "Zone \"{name}\": invalid segment range \"{range}\"",
     "zone_out_of_range": "Zone \"{name}\": segment {segment} exceeds device maximum of {max}",
-    "zone_no_segment_devices": "Segment zones are only available for devices that support segment addressing (T1M, T1 Strip).",
+    "zone_no_segment_devices": "Segment zones require a T1M, T1 Strip, or T1 Tower.",
     "zone_duplicate_name": "Duplicate zone name: \"{name}\"",
     "dimming_settings_title": "Dimming settings",
     "entity_not_found": "Entity not found for this device.",
@@ -250,6 +251,7 @@
     "t2_cct": "T2 CCT",
     "t1m": "T1M",
     "t1_strip": "T1 Strip",
+    "t1_tower": "T1 Tower",
     "other": "Other",
     "more_devices": "+{count} more",
     "show_less": "Show less"

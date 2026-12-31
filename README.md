@@ -28,9 +28,19 @@ _If you want to show your support please_
 | T1 Ceiling Light (20 segments)  | ACN031       | 6 effects       | Yes             | Yes            | Yes           |
 | T1M Ceiling Light (26 segments) | ACN032       | 6 effects       | Yes             | Yes            | Yes           |
 | T1 LED Strip                    | ACN132       | 8 effects       | Yes             | Yes            | Yes           |
+| T1 Tower floor lamp (18 zones)  | LB-L18D/E    | N/A             | Yes             | Yes            | Yes           |
 | T2 RGB Bulb (E26/E27/GU10)      | AGL001/3/5/7 | 4 effects       | N/A             | Yes            | Yes           |
 | T2 CCT Bulb (E26/E27/GU10)      | AGL002/4/6/8 | N/A             | N/A             | Yes            | Yes           |
 | Non-Aqara lights                | N/A          | N/A             | N/A             | Yes            | Yes           |
+
+The Tower (`lumi.models.4447_6207`) can be the only supported lamp during setup.
+Zone 1 is at the base and zone 18 at the top. CCT applies to the whole lamp;
+zones use RGB. The first partial pattern after an integration reload starts with
+unspecified zones off. Later edits retain the last zone colors sent by this
+integration; patterns set by other controllers cannot be read back.
+ZHA needs no custom quirk for these controls. Zigbee2MQTT needs a version with
+the [Floor Lamp T1 segment converter](https://github.com/Koenkk/zigbee-herdsman-converters/pull/14015).
+The lamp's factory scenes are distinct from Advanced Lighting's dynamic effects.
 
 ## Features
 

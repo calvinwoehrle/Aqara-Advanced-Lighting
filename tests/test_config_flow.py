@@ -1,6 +1,7 @@
 """Test the Aqara Advanced Lighting config flow."""
 
-from unittest.mock import AsyncMock
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -12,6 +13,7 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.aqara_advanced_lighting.const import (
     BACKEND_Z2M,
+    BACKEND_ZHA,
     CONF_BACKEND_TYPE,
     CONF_Z2M_BASE_TOPIC,
     DEFAULT_Z2M_BASE_TOPIC,
@@ -19,6 +21,21 @@ from custom_components.aqara_advanced_lighting.const import (
 )
 
 pytestmark = pytest.mark.usefixtures("mock_setup_entry", "mock_z2m_validation")
+
+
+async def test_zha_tower_only(hass: HomeAssistant) -> None:
+    """A Tower alone qualifies even if ZHA displays a friendly model name."""
+    tower = SimpleNamespace(
+        model="Floor Lamp T1", device=SimpleNamespace(model="lumi.models.4447_6207")
+    )
+    with patch("homeassistant.components.zha.helpers.get_zha_gateway") as gateway:
+        gateway.return_value.devices = {"tower": tower}
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER},
+            data={CONF_BACKEND_TYPE: BACKEND_ZHA},
+        )
+    assert result["type"] == FlowResultType.CREATE_ENTRY
+    assert result["data"] == {CONF_BACKEND_TYPE: BACKEND_ZHA}
 
 
 async def test_user_flow_success(

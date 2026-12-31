@@ -3,13 +3,14 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { HomeAssistant, RGBColor, XYColor, SegmentColorEntry, UserSegmentPatternPreset, DeviceContext, PatternEditorDraft, Translations } from './types';
 import { xyToRgb, rgbToXy } from './color-utils';
 import { colorPickerStyles } from './styles/color-picker';
-import { DEVICE_LABELS, DEFAULT_PALETTE, editorFormStyles, localize } from './editor-constants';
+import { SEGMENT_DEVICE_LABELS, DEFAULT_PALETTE, editorFormStyles, localize } from './editor-constants';
 import { adoptThumbnail, discardUnsaved } from './thumbnail-lifecycle';
 
 // Segment counts per device type
 const SEGMENT_COUNTS: Record<string, number> = {
   t1: 20,
   t1m: 26,
+  t1_tower: 18,
   t1_strip: 50, // 10 meters x 5 segments per meter (max)
 };
 
@@ -538,7 +539,7 @@ export class PatternEditor extends LitElement {
 
   protected render() {
     // Create device options with dynamic T1 Strip label based on detected segment count
-    const deviceOptions = Object.entries(DEVICE_LABELS).map(([value, label]) => ({
+    const deviceOptions = Object.entries(SEGMENT_DEVICE_LABELS).map(([value, label]) => ({
       value,
       label: value === 't1_strip' ? `T1 Strip (${this.stripSegmentCount} segments)` : label,
     }));

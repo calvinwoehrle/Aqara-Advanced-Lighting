@@ -19,7 +19,9 @@ from custom_components.aqara_advanced_lighting.const import (
     BACKEND_ZHA,
     CONF_BACKEND_TYPE,
     DOMAIN,
+    MODEL_T1_TOWER,
 )
+from custom_components.aqara_advanced_lighting.models import AqaraDevice, RGBColor, SegmentColor
 from custom_components.aqara_advanced_lighting.quirks import (
     AQARA_CLUSTER_EP_ATTRIBUTE,
 )
@@ -36,6 +38,41 @@ MODEL_T2 = "lumi.light.agl003"
 # IEEE addresses used across tests
 IEEE_A = "0xaaaaaaaaaaaaaaa1"
 IEEE_B = "0xbbbbbbbbbbbbbb2"
+
+
+async def test_tower_writes_one_native_frame_without_a_quirk(hass: HomeAssistant) -> None:
+    """Use the real generic zigpy cluster and inspect the outgoing ZCL frame."""
+    from zigpy.zcl import Cluster, foundation
+
+    entry = MagicMock()
+    entry.runtime_data.aqara_devices = {
+        IEEE_A: AqaraDevice(IEEE_A, "Tower", MODEL_T1_TOWER, "Aqara", "zha")
+    }
+    backend = ZHABackend(hass, entry)
+    backend._entity_to_ieee["light.tower"] = IEEE_A
+    endpoint = MagicMock()
+    endpoint.request = AsyncMock()
+    endpoint.device.get_sequence.return_value = 1
+    level = AsyncMock()
+    level.read_attributes.return_value = ({"current_level": 96}, {})
+    endpoint.in_clusters = {8: level}
+    cluster = Cluster.from_id(endpoint, 0xFC0F, is_server=True)
+    with patch.object(backend, "_get_aqara_cluster", return_value=cluster) as lookup:
+        await backend.async_send_segment_pattern("light.tower", [
+            SegmentColor("1-2", RGBColor(255, 0, 0)),
+            SegmentColor(18, RGBColor(0, 0, 255)),
+        ])
+
+    lookup.assert_called_once_with(IEEE_A, cluster_id=0xFC0F)
+    endpoint.request.assert_awaited_once()
+    request = endpoint.request.await_args.kwargs
+    assert request["cluster"] == 0xFC0F
+    header, data = foundation.ZCLHeader.deserialize(request["data"])
+    assert header.manufacturer == 0x115F and header.command_id == 0x0A
+    # Top blue x1, off x15, bottom red x2. Prefix is ZCL long octet length.
+    frame = bytes.fromhex("0100 a4000301040f031083 a2041a26660f5c0901 a1090f a2041aa3d6547b0902")
+    assert data == len(frame).to_bytes(2, "little") + frame
+    assert level.command.await_args.args[:3] == (0, 96, 0)
 
 
 @pytest.fixture

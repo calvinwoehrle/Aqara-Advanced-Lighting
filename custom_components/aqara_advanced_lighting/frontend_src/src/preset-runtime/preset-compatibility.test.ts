@@ -34,6 +34,15 @@ describe('getCapabilityFlags', () => {
     expect(getCapabilityFlags(['t2_bulb']).showMusicSync).toBe(false);
   });
 
+  it('offers Tower segment editors and whole-light scenes, not strip hardware effects', () => {
+    expect(getCapabilityFlags(['t1_tower'])).toMatchObject({
+      showSegmentPatterns: true, showSegmentSequences: true,
+      showCCTSequences: true, showDynamicScenes: true,
+      showDynamicEffects: false, showMusicSync: false,
+    });
+    expect(isPresetCompatible({ type: 'segment_pattern', id: 'zones' }, ['t1_strip'], 't1_tower')).toBe(false);
+  });
+
   it('enables CCT for generic_cct only', () => {
     const flags = getCapabilityFlags(['generic_cct']);
     expect(flags.showCCTSequences).toBe(true);

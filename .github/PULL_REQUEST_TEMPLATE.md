@@ -46,6 +46,7 @@ Fixes #
   - [ ] T1M (20 segment)
   - [ ] T1M (26 segment)
   - [ ] T1 Strip
+  - [ ] T1 Tower floor lamp
   - [ ] T2 RGB/CCT bulb
 - [ ] Tested on Zigbee2MQTT
 - [ ] Tested on ZHA

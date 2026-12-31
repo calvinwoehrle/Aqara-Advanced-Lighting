@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import re
+from collections import defaultdict
 from typing import TYPE_CHECKING, Any, Callable
 
 from homeassistant.components import mqtt
@@ -19,6 +20,7 @@ from .const import (
     MODEL_T1M_20_SEGMENT,
     MODEL_T1M_26_SEGMENT,
     MODEL_T1_STRIP,
+    MODEL_T1_TOWER,
     MODEL_T2_BULB_E26,
     MODEL_T2_BULB_E27,
     MODEL_T2_BULB_GU10_110V,
@@ -31,6 +33,7 @@ from .const import (
     PAYLOAD_AUDIO_EFFECT,
     PAYLOAD_AUDIO_SENSITIVITY,
     PAYLOAD_SEGMENT_COLORS,
+    T1_TOWER_LEVEL_RESTORE_DELAY,
     TOPIC_Z2M_BRIDGE_DEVICES,
 )
 from .transition_utils import (
@@ -39,6 +42,7 @@ from .transition_utils import (
     turn_off_light,
 )
 from .models import AqaraDevice, DynamicEffect, SegmentColor, Z2MDevice
+from .tower import TowerFrame
 
 if TYPE_CHECKING:
     from homeassistant.components.mqtt import ReceiveMessage
@@ -62,6 +66,7 @@ SUPPORTED_MODELS = {
     MODEL_T1M_20_SEGMENT,
     MODEL_T1M_26_SEGMENT,
     MODEL_T1_STRIP,
+    MODEL_T1_TOWER,
     MODEL_T2_BULB_E26,
     MODEL_T2_BULB_E27,
     MODEL_T2_BULB_GU10_110V,
@@ -85,6 +90,7 @@ class MQTTBackend:
         self.hass = hass
         self.entry = entry
         self._entity_controller = entity_controller
+        self._tower_frames: defaultdict[str, TowerFrame] = defaultdict(TowerFrame)
         self._subscriptions: list[mqtt.SubscriptionState] = []
         self._bridge_check_cancel: Callable[[], None] | None = None
         self._mapping_retry_task: asyncio.Task | None = None
@@ -713,6 +719,28 @@ class MQTTBackend:
         """
         base_topic = self._get_base_topic(z2m_base_topic)
         topic = f"{base_topic}/{z2m_friendly_name}/set"
+
+        device = self.entry.runtime_data.devices_by_name.get(z2m_friendly_name)
+        if device and device.model_id == MODEL_T1_TOWER:
+            async with self._tower_frames[device.ieee_address].edit(segment_colors) as colors:
+                frame = [
+                    {"segment": i, "color": color.to_dict()}
+                    for i, color in enumerate(colors, 1)
+                ]
+                brightness = None
+                for entity_id, name in self.entry.runtime_data.entity_to_z2m_map.items():
+                    if name == z2m_friendly_name and (state := self.hass.states.get(entity_id)):
+                        level = state.attributes.get("brightness")
+                        if isinstance(level, int) and 0 < level < 255:
+                            brightness = max(1, round(level * 254 / 255))
+                        break
+                await mqtt.async_publish(self.hass, topic, json.dumps({PAYLOAD_SEGMENT_COLORS: frame}))
+                if brightness is not None:
+                    # Z2M reorders brightness keys in combined messages. Restore
+                    # it separately after the Tower has loaded the frame.
+                    await asyncio.sleep(T1_TOWER_LEVEL_RESTORE_DELAY)
+                    await mqtt.async_publish(self.hass, topic, json.dumps({"brightness": brightness}))
+            return
 
         # Build segment_colors payload
         payload = {

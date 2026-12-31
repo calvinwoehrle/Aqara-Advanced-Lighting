@@ -16,7 +16,12 @@ export function getEntityFriendlyName(hass: HomeAssistant, entityId: string): st
   if (state && state.attributes.friendly_name) {
     return state.attributes.friendly_name as string;
   }
+
   return entityId.split('.')[1]?.replace(/_/g, ' ') || entityId;
+}
+
+export function isSegmentDevice(type: string | null): boolean {
+  return type === 't1m' || type === 't1_strip' || type === 't1_tower';
 }
 
 export function getEntityDeviceName(hass: HomeAssistant, entityId: string): string {

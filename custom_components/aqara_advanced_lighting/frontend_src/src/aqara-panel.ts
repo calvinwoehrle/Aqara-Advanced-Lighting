@@ -10,7 +10,7 @@ import { localize } from './editor-constants';
 import { PreferencesController } from './preferences-controller';
 import './running-operations';
 import './config-tab';
-import { getEntityFriendlyName, getEntityIcon, getEntityState, getEntityColor, hasRGBColorMode, hasCCTColorMode, getEntityDeviceType, makeTargetPickerFilters, type TargetPickerFilters } from './entity-utils';
+import { getEntityFriendlyName, getEntityIcon, getEntityState, getEntityColor, hasRGBColorMode, hasCCTColorMode, getEntityDeviceType, isSegmentDevice, makeTargetPickerFilters, type TargetPickerFilters } from './entity-utils';
 import type { TargetResolverState, ResolveReason } from './target-resolver';
 import { TargetBinding, selectionEffects } from './target-binding';
 import { defaultFavoriteName, directEntityIds, hasAnyTarget, normalizeTarget, singleNamedTarget, targetServiceFields } from './light-target';
@@ -137,7 +137,7 @@ export class AqaraPanel extends LitElement {
     title: string;
     backend_type: string;
     z2m_base_topic: string | null;
-    device_counts: { t2_rgb: number; t2_cct: number; t1m: number; t1_strip: number; other: number; total: number };
+    device_counts: { t2_rgb: number; t2_cct: number; t1m: number; t1_strip: number; t1_tower: number; other: number; total: number };
     devices: string[];
   }> = [];
   @state() private _isExporting = false;
@@ -748,7 +748,7 @@ export class AqaraPanel extends LitElement {
     for (const entityId of this._prefs.state.selectedEntities) {
       const info = this._supportedEntities.get(entityId);
       if (!info?.ieee_address) continue;
-      if (info.device_type !== 't1m' && info.device_type !== 't1_strip') continue;
+      if (!isSegmentDevice(info.device_type)) continue;
       if (devices.has(info.ieee_address)) continue;
       // T1 Strip has segment_count=0 in backend (variable based on length)
       // so use the dynamic calculation for strips
@@ -929,7 +929,7 @@ export class AqaraPanel extends LitElement {
   // Device type keys for My Presets sub-categories
   // Order defines display order of sub-categories
   private static readonly PRESET_DEVICE_TYPES: string[] = [
-    't2_bulb', 't1', 't1m', 't1_strip',
+    't2_bulb', 't1', 't1m', 't1_strip', 't1_tower',
   ];
 
   /**
@@ -1352,7 +1352,7 @@ export class AqaraPanel extends LitElement {
       case 'segment':
         // Pattern and segment editors only support T1 variants
         compatibleType = deviceTypes.find(
-          (dt) => dt === 't1m' || dt === 't1_strip' || dt === 't1'
+          (dt) => isSegmentDevice(dt) || dt === 't1'
         ) ?? null;
         break;
 
@@ -1376,7 +1376,7 @@ export class AqaraPanel extends LitElement {
     for (const entityId of this._prefs.state.selectedEntities) {
       const info = this._supportedEntities.get(entityId);
       if (!info?.ieee_address) continue;
-      if (info.device_type !== 't1m' && info.device_type !== 't1_strip') continue;
+      if (!isSegmentDevice(info.device_type)) continue;
 
       // T1 Strip has segment_count=0 in backend (variable based on length)
       const maxSegments = info.device_type === 't1_strip'
@@ -1451,7 +1451,7 @@ export class AqaraPanel extends LitElement {
     return this._prefs.state.selectedEntities.filter(entityId => {
       if (!this._supportedEntities.has(entityId)) return false;
       const dt = this._getEntityDeviceType(entityId);
-      return dt === 't1m' || dt === 't1_strip';
+      return isSegmentDevice(dt);
     });
   }
 
@@ -1475,7 +1475,7 @@ export class AqaraPanel extends LitElement {
     return this._prefs.state.selectedEntities.filter(entityId => {
       if (!this._supportedEntities.has(entityId)) return false;
       const dt = this._getEntityDeviceType(entityId);
-      return dt === 't1m' || dt === 't1_strip';
+      return isSegmentDevice(dt);
     });
   }
 
@@ -3029,6 +3029,9 @@ export class AqaraPanel extends LitElement {
             ${filtered.hasT1Strip && ((this._presets?.segment_patterns?.length ?? 0) > 0 || this._getUserPatternPresetsForDeviceType('t1_strip').length > 0)
               ? this._renderSegmentPatternsSection(this._localize('devices.t1_strip'), this._presets?.segment_patterns || [], 't1_strip')
               : ''}
+            ${filtered.hasT1Tower
+              ? this._renderSegmentPatternsSection(this._localize('devices.t1_tower'), this._presets?.segment_patterns || [], 't1_tower')
+              : ''}
           `
         : ''}
 
@@ -3043,6 +3046,9 @@ export class AqaraPanel extends LitElement {
               : ''}
             ${filtered.hasT1Strip && ((this._presets?.segment_sequences?.length ?? 0) > 0 || this._getUserSegmentSequencePresetsForDeviceType('t1_strip').length > 0)
               ? this._renderSegmentSequencesSection(this._localize('devices.t1_strip'), this._presets?.segment_sequences || [], 't1_strip')
+              : ''}
+            ${filtered.hasT1Tower
+              ? this._renderSegmentSequencesSection(this._localize('devices.t1_tower'), this._presets?.segment_sequences || [], 't1_tower')
               : ''}
           `
         : ''}
@@ -4213,6 +4219,7 @@ export class AqaraPanel extends LitElement {
     switch (deviceType) {
       case 't1': return 20;
       case 't1m': return 26;
+      case 't1_tower': return 18;
       case 't1_strip': return this._getT1StripSegmentCount();
       default: return 26;
     }

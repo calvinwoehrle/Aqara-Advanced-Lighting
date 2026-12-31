@@ -9,11 +9,13 @@ Aqara manufacturer code automatically.
 
 import asyncio
 import logging
+from collections import defaultdict
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.light import DOMAIN as LIGHT_DOMAIN
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import CONNECTION_ZIGBEE
 
@@ -23,6 +25,7 @@ from .const import (
     MODEL_T1M_20_SEGMENT,
     MODEL_T1M_26_SEGMENT,
     MODEL_T1_STRIP,
+    MODEL_T1_TOWER,
     MODEL_T2_BULB_E26,
     MODEL_T2_BULB_E27,
     MODEL_T2_BULB_GU10_110V,
@@ -50,6 +53,7 @@ from .payload_builder import (
     build_t1m_segment_packet,
 )
 from .quirks import AQARA_CLUSTER_EP_ATTRIBUTE
+from .tower import TowerFrame, encode_tower_frame
 
 if TYPE_CHECKING:
     from .entity_controller import EntityController
@@ -59,6 +63,7 @@ _LOGGER = logging.getLogger(__name__)
 
 # Aqara manufacturer-specific Zigbee cluster ID
 CLUSTER_MANU_SPECIFIC_LUMI = 0xFCC0
+CLUSTER_TOWER_SCENES = 0xFC0F
 
 # Attribute IDs for cluster 0xFCC0
 ATTR_AUDIO_ENABLE = 0x051C
@@ -155,12 +160,14 @@ def _get_device_family(model_id: str) -> str | None:
     """Classify model ID into device family.
 
     Returns:
-        One of "t1m", "strip", "t2_bulb", "t2_cct", or None if unknown.
+        One of "t1m", "strip", "tower", "t2_bulb", "t2_cct", or None if unknown.
     """
     if model_id in T1M_MODELS:
         return "t1m"
     if model_id in T1_STRIP_MODELS:
         return "strip"
+    if model_id == MODEL_T1_TOWER:
+        return "tower"
     if model_id in T2_BULB_MODELS:
         return "t2_bulb"
     if model_id in T2_CCT_MODELS:
@@ -189,7 +196,8 @@ def find_devices_without_aqara_quirk(gateway: Any) -> list[str]:
     missing: list[str] = []
     for ieee, device in gateway.devices.items():
         model_id = _resolve_zha_model(device)
-        if not model_id:
+        # Tower uses a typed command on its native cluster, not our 0xFCC0 quirk.
+        if not model_id or model_id == MODEL_T1_TOWER:
             continue
         endpoint = device.device.endpoints.get(DEFAULT_ENDPOINT)
         cluster = (
@@ -218,6 +226,7 @@ class ZHABackend:
         self.hass = hass
         self.entry = entry
         self._entity_controller = entity_controller
+        self._tower_frames: defaultdict[str, TowerFrame] = defaultdict(TowerFrame)
         self._entity_to_ieee: dict[str, str] = {}
         self._mapping_retry_task: asyncio.Task | None = None
 
@@ -508,11 +517,12 @@ class ZHABackend:
         self,
         ieee_str: str,
         endpoint_id: int = DEFAULT_ENDPOINT,
+        cluster_id: int = CLUSTER_MANU_SPECIFIC_LUMI,
     ) -> Any | None:
         """Get the Aqara manufacturer-specific cluster for a device.
 
-        Returns the quirk-defined 0xFCC0 cluster instance which handles
-        attribute types and manufacturer code automatically.
+        Defaults to the quirk-defined 0xFCC0 cluster for attribute writes.
+        The Tower uses its native scene cluster instead.
         """
         from homeassistant.components.zha.helpers import get_zha_gateway
         from zigpy.types import EUI64
@@ -527,7 +537,7 @@ class ZHABackend:
         if not endpoint:
             return None
 
-        return endpoint.in_clusters.get(CLUSTER_MANU_SPECIFIC_LUMI)
+        return endpoint.in_clusters.get(cluster_id)
 
     def _get_strip_segment_count(self, ieee_str: str) -> int:
         """Get T1 Strip segment count from the cluster attribute cache.
@@ -812,6 +822,15 @@ class ZHABackend:
             return
 
         device_family = _get_device_family(device.model_id)
+        if device_family == "tower":
+            from .tower_zha import send_tower_frame
+
+            cluster = self._get_aqara_cluster(ieee_str, cluster_id=CLUSTER_TOWER_SCENES)
+            if cluster is None:
+                raise HomeAssistantError(f"{entity_id} is missing the Tower scene cluster 0xFC0F")
+            async with self._tower_frames[ieee_str].edit(segments) as colors:
+                await send_tower_frame(cluster, encode_tower_frame(colors))
+            return
         if device_family not in ("t1m", "strip"):
             _LOGGER.warning(
                 "Segments not supported for device family %s", device_family

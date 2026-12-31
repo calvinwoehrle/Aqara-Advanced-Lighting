@@ -224,6 +224,7 @@ export interface FilteredPresets {
   hasT2: boolean;
   hasT1M: boolean;
   hasT1Strip: boolean;
+  hasT1Tower: boolean;
   t2Presets: DynamicEffectPreset[];
   t1mPresets: DynamicEffectPreset[];
   t1StripPresets: DynamicEffectPreset[];
